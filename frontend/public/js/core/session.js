@@ -7,13 +7,13 @@
 let currentUser = null;
 const ROLE_LABELS = { admin: 'مدير النظام', accountant: 'محاسب', sales: 'موظف مبيعات' };
 const PERMISSIONS = {
-  admin: ['dashboard','customers','issuances','forecast','invoices','payments','aging','transfers','cheques','debts','suppliers','purchases','inventory','stock','expenses','reports','monthly','profit','aiassistant','approvals','requests','users','staff','clients','audit','security','settings'],
+  admin: ['dashboard','customers','issuances','forecast','invoices','payments','aging','transfers','cheques','debts','suppliers','purchases','inventory','stock','expenses','reports','monthly','profit','finance','aiassistant','approvals','requests','users','staff','clients','audit','security','settings'],
   accountant: ['dashboard','customers','issuances','forecast','invoices','payments','aging','transfers','cheques','debts','suppliers','purchases','expenses','reports','monthly','profit','aiassistant','approvals','requests'],
   sales: ['dashboard','customers','issuances','forecast','invoices','payments','aging','cheques','inventory','stock','aiassistant','approvals','requests']
 };
 /* 4.8 · each user has his own sections (set by the admin in «المستخدمين»);
    a user who was never customised gets his role's list above */
-const ADMIN_ONLY_PAGES = ['users', 'staff', 'clients', 'audit', 'security', 'settings'];
+const ADMIN_ONLY_PAGES = ['users', 'staff', 'clients', 'audit', 'security', 'settings', 'finance'];
 function userPages(u) {
   if (!u) return [];
   if (u.role === 'admin') return PERMISSIONS.admin.slice();
