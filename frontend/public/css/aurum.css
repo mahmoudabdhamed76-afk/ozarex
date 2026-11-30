@@ -7460,3 +7460,51 @@ tr.cust-row:hover td { background: var(--ax-hover, rgba(0,0,0,.025)); }
   .fin-cards tr.tot td:not(:first-child):empty { display: none; }
   .fin-2 { grid-template-columns: 1fr; }
 }
+/* 5.13 · «التشخيص والمقترحات» */
+.fad { display: grid; gap: 14px; }
+.fad-top { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 18px; border-radius: 20px; background: var(--rd-card, var(--ax-surface)); border: 1px solid var(--rd-edge, var(--ax-line)); }
+.fad-ring { --c: var(--ax-faint); width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center; align-content: center; background: radial-gradient(closest-side, var(--rd-card, var(--ax-surface)) 78%, transparent 79%), conic-gradient(var(--c) var(--deg), var(--ax-surface-3) 0); }
+.fad-ring b { font: 900 38px var(--ax-font); line-height: 1; color: var(--c); }
+.fad-ring span { font-size: 11.5px; color: var(--ax-faint); }
+.fad-ring.ok { --c: var(--ax-ok); } .fad-ring.warn { --c: var(--ax-warn); } .fad-ring.bad { --c: var(--ax-bad); }
+.fad-ring.sm { width: 58px; height: 58px; flex: none; } .fad-ring.sm b { font-size: 19px; }
+.fad-sc h3 { margin: 0 0 8px; font: 800 18px var(--ax-font); }
+.fad-sc p { margin: 8px 0 0; font-size: 12.5px; color: var(--ax-muted); }
+.fad-bar { display: grid; grid-template-columns: 74px 1fr 34px; gap: 10px; align-items: center; font-size: 12.5px; margin: 5px 0; }
+.fad-bar span { color: var(--ax-muted); font-weight: 700; }
+.fad-bar i { height: 8px; border-radius: 4px; background: var(--ax-surface-3); position: relative; overflow: hidden; }
+.fad-bar i::after { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--w); border-radius: 4px; background: var(--ax-faint); }
+.fad-bar.ok i::after { background: var(--ax-ok); } .fad-bar.warn i::after { background: var(--ax-warn); } .fad-bar.bad i::after { background: var(--ax-bad); }
+.fad-bar b { text-align: left; font-variant-numeric: tabular-nums; }
+.fad-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fad-fact { padding: 11px 14px; border-radius: 14px; background: var(--ax-surface-2); border: 1px solid var(--ax-line); display: grid; gap: 2px; }
+.fad-fact b { font-size: 13.5px; } .fad-fact span { font-size: 12px; color: var(--ax-muted); line-height: 1.55; }
+.fad-fact.ok { border-inline-start: 4px solid var(--ax-ok); } .fad-fact.warn { border-inline-start: 4px solid var(--ax-warn); } .fad-fact.bad { border-inline-start: 4px solid var(--ax-bad); } .fad-fact.info { border-inline-start: 4px solid var(--ax-blue); }
+.fad-recs { display: grid; gap: 10px; }
+.fad-rec { padding: 14px 16px; border-radius: 18px; background: var(--rd-card, var(--ax-surface)); border: 1px solid var(--rd-edge, var(--ax-line)); border-inline-start: 5px solid var(--ax-blue); display: grid; gap: 8px; }
+.fad-rec.high { border-inline-start-color: var(--ax-bad); } .fad-rec.mid { border-inline-start-color: var(--ax-warn); }
+.fad-rec header { display: flex; gap: 12px; align-items: flex-start; }
+.fad-rec header > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.fad-rec header b { font-size: 15px; line-height: 1.5; } .fad-rec header small { font-size: 11.5px; color: var(--ax-faint); font-weight: 700; }
+.fad-ar { font-size: 22px; line-height: 1; }
+.fad-im { font-style: normal; text-align: center; padding: 6px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; display: grid; flex: none; }
+.fad-im b { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; } .fad-im small { font-size: 10px; opacity: .8; }
+.fad-im.cash { background: var(--ax-blue-soft); color: var(--ax-blue); } .fad-im.profit { background: var(--ax-ok-soft); color: var(--ax-ok); } .fad-im.save { background: var(--ax-gold-soft); color: var(--ax-gold-ink, var(--ax-warn)); }
+.fad-why { margin: 0; font-size: 13px; color: var(--ax-muted); line-height: 1.7; }
+.fad-rec details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: var(--ax-text); }
+.fad-rec ol { margin: 8px 0 0; padding-inline-start: 22px; display: grid; gap: 5px; font-size: 13px; line-height: 1.7; }
+.fad-math { margin: 8px 0 0; font-size: 11.5px; color: var(--ax-faint); background: var(--ax-surface-2); padding: 7px 10px; border-radius: 10px; line-height: 1.6; }
+.fad-act { display: flex; flex-wrap: wrap; gap: 6px; }
+.fad-act button, .fad-act a { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--ax-line-2); font: 700 12px var(--ax-font); color: var(--ax-text); }
+.fad-act a.wa { background: #1FA855; color: #fff; border-color: transparent; }
+.fad-act button:hover { background: var(--ax-hover); }
+.fad-teaser { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 18px; background: var(--rd-card, var(--ax-surface)); border: 1px solid rgba(229, 35, 47, .35); cursor: pointer; }
+.fad-teaser > div { flex: 1; min-width: 0; display: grid; gap: 2px; } .fad-teaser > div b { font-size: 15px; } .fad-teaser > div span { font-size: 12.5px; color: var(--ax-muted); }
+.fad-teaser i { font-style: normal; color: var(--ax-faint); font-size: 18px; }
+.fad-chips { flex-wrap: wrap; }
+@media (max-width: 900px) { .fad-facts { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 599px) {
+  .fad-top { grid-template-columns: 1fr; justify-items: center; text-align: center; } .fad-sc { width: 100%; text-align: right; }
+  .fad-facts { grid-template-columns: 1fr; }
+  .fad-rec header { flex-wrap: wrap; } .fad-im { order: 3; width: 100%; grid-auto-flow: column; justify-content: start; gap: 6px; align-items: baseline; }
+}

@@ -299,7 +299,7 @@
   }
 
   /* ════════ the page ════════ */
-  var X = null, RG = null;
+  var X = null, RG = null, ADV = null;
   function chg(c, p) { if (p == null || !isFinite(p) || Math.abs(p) < 0.5) return ''; var v = (c - p) / Math.abs(p) * 100; return '<em class="' + (v >= 0 ? 'up' : 'down') + '">' + (v >= 0 ? '▲' : '▼') + ' ' + num(Math.abs(v), 1) + '%</em>'; }
   function row(label, v, o) {
     o = o || {};
@@ -337,7 +337,7 @@
       '<div class="fin-leg"><span class="b">المبيعات</span><span class="ln">صافي الربح</span><span class="lc">التحصيل</span></div></div>';
   }
   function tabsHtml() {
-    var T = [['overview', 'نظرة عامة'], ['income', 'قائمة الدخل'], ['balance', 'الميزانية'], ['cash', 'التدفق النقدي'], ['centers', 'ربحية المراكز'], ['products', 'ربحية الأصناف'], ['assets', 'الأصول الثابتة والأرصدة']];
+    var T = [['overview', 'نظرة عامة'], ['advice', '🩺 التشخيص والمقترحات'], ['income', 'قائمة الدخل'], ['balance', 'الميزانية'], ['cash', 'التدفق النقدي'], ['centers', 'ربحية المراكز'], ['products', 'ربحية الأصناف'], ['assets', 'الأصول الثابتة والأرصدة']];
     return '<nav class="fin-tabs" role="tablist">' + T.map(function (t) { return '<button type="button" role="tab" aria-selected="' + (ui.tab === t[0]) + '" class="' + (ui.tab === t[0] ? 'on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</nav>';
   }
   function periodHtml() {
@@ -350,6 +350,7 @@
     var is = X.is, P = X.isP;
     var hero = [['صافي المبيعات', is.rev, P && P.rev, 'rev'], ['مجمل الربح', is.gross, P && P.gross, 'gross'], ['صافي الربح', is.net, P && P.net, 'net'], ['التحصيل', is.coll, P && P.coll, 'coll']];
     return '<div class="fin-hero">' + hero.map(function (h) { return '<div class="fin-fig' + (h[3] === 'net' ? (h[1] < 0 ? ' neg' : ' main') : '') + '" data-go="' + (h[3] === 'net' ? 'tab:income' : h[3] === 'coll' ? 'cf:collect' : h[3] === 'rev' ? 'rev' : 'cost') + '" tabindex="0"><span>' + h[0] + '</span><b>' + money(h[1]) + '</b>' + (P ? chg(h[1], h[2]) + '<small>' + RG.prevLabel + ': ' + money(h[2]) + '</small>' : '') + '</div>'; }).join('') + '</div>' +
+      (ADV ? '<div class="fad-teaser go" data-go="tab:advice" tabindex="0"><span class="fad-ring sm ' + (ADV.overall == null ? 'na' : ADV.overall >= 70 ? 'ok' : ADV.overall >= 45 ? 'warn' : 'bad') + '" style="--deg:' + ((ADV.overall || 0) * 3.6) + 'deg"><b>' + (ADV.overall == null ? '—' : ADV.overall) + '</b></span><div><b>صحة الشركة ' + (ADV.overall == null ? '' : ADV.overall + ' من 100') + '</b><span>' + ADV.recs.filter(function (r) { return r.sev === 'high'; }).length + ' مقترح عاجل · ' + ADV.recs.length + ' مقترح بالأرقام' + (ADV.recs[0] ? ' — أولهم: ' + esc(ADV.recs[0].title) : '') + '</span></div><i>←</i></div>' : '') +
       '<h3 class="fin-h">المؤشرات</h3>' + kpiCards(X.kpi) +
       '<h3 class="fin-h">محتاج انتباهك</h3><div class="fin-ins">' + X.insights.map(function (n) { return '<div class="fin-in ' + n.t + (n.go ? ' go' : '') + '"' + (n.go ? ' data-go="' + esc(n.go) + '" tabindex="0"' : '') + '><b>' + esc(n.h) + '</b>' + (n.b ? '<span>' + esc(n.b) + '</span>' : '') + '</div>'; }).join('') + '</div>' +
       '<h3 class="fin-h">آخر 12 شهر</h3>' + trend(X.months);
@@ -470,8 +471,10 @@
     var host = document.getElementById('fin-root'); if (!host) return;
     RG = range();
     try { X = compute(D(), RG.from, RG.to, RG.prev[0], RG.prev[1], today()); } catch (e) { console.error('[finance]', e); X = null; }
+    ADV = null;
+    if (X && window.AXFinAdvisor && (ui.tab === 'overview' || ui.tab === 'advice')) { try { ADV = AXFinAdvisor.analyze(D(), X, X.now); } catch (e) { console.error('[finance advisor]', e); } }
     if (!X) { host.innerHTML = '<p class="fin-empty">مش قادر أحسب القوايم دلوقتي.</p>'; return; }
-    var body = { overview: overview, income: incomeHtml, balance: balanceHtml, cash: cashHtml, centers: centersHtml, products: productsHtml, assets: assetsHtml }[ui.tab] || overview;
+    var body = { overview: overview, advice: function () { return window.AXFinAdvisor ? AXFinAdvisor.html(ADV) : ''; }, income: incomeHtml, balance: balanceHtml, cash: cashHtml, centers: centersHtml, products: productsHtml, assets: assetsHtml }[ui.tab] || overview;
     var bl = typeof branchPrintLine === 'function' ? branchPrintLine() : '';
     host.innerHTML = '<header class="fin-head ax-hl-off"><div><h2>التحليل المالي</h2><p>' + (ui.tab === 'balance' ? 'المركز المالي النهارده' : esc(RG.label) + ' · ' + dmy(RG.from) + ' ← ' + dmy(RG.to)) + (bl ? ' · ' + esc(bl) : '') + '</p></div>' +
       '<div class="fin-exp"><button type="button" class="btn btn-secondary" data-a="xlsx">📊 Excel</button><button type="button" class="btn btn-secondary" data-a="pdf">🖨 PDF</button></div></header>' +
@@ -486,6 +489,7 @@
   /* ── the records behind a line ── */
   function drill(key) {
     if (!X) return;
+    if (key.indexOf('page:') === 0) { if (typeof navigate === 'function') navigate(key.slice(5)); return; }
     if (key.indexOf('tab:') === 0) { ui.tab = key.slice(4); render(); var r = document.getElementById('fin-root'); if (r) r.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     var d = D(), from = RG.from, to = RG.to, rows = [], title, cols = ['التاريخ', 'البيان', 'المبلغ'];
     var names = {}; A(d, 'customers').forEach(function (c) { if (c) names[c.id] = c.name; });
@@ -615,6 +619,9 @@
       { name: 'الأصول الثابتة', cols: [{ h: 'الأصل', w: 34 }, { h: 'النوع', w: 16 }, { h: 'مكانه', w: 18 }, { h: 'بدأ', w: 12 }, { h: 'التكلفة', w: 14, t: 'n' }, { h: 'العمر (سنين)', w: 10, t: 'n' }, { h: 'الإهلاك المتجمع', w: 16, t: 'n' }, { h: 'القيمة دلوقتي', w: 16, t: 'n' }, { h: 'خرج من الخدمة', w: 14 }],
         rows: X.fin.assets.map(function (a) { var q = bookAt(a, X.now); return [a.name, a.kind || '', a.place || '', day(a.date), r2(a.cost), N(a.life), r2(q.acc), r2(q.live ? q.book : 0), a.retired || '']; }) }
     ];
+    var adv = advice();
+    if (adv) sheets.push({ name: 'التشخيص والمقترحات', cols: [{ h: 'الأهمية', w: 9 }, { h: 'القسم', w: 16 }, { h: 'المقترح', w: 46 }, { h: 'القيمة', w: 14, t: 'n' }, { h: 'نوعها', w: 16 }, { h: 'اعمل إيه', w: 90 }, { h: 'الحساب', w: 60 }],
+      rows: adv.recs.map(function (r) { return [r.sev === 'high' ? 'عاجل' : r.sev === 'mid' ? 'مهم' : 'تحسين', r.area, r.title, r2(r.impact ? r.impact.v : 0), r.impact ? r.impact.per : '', r.steps.map(function (x) { return x.replace(/<[^>]+>/g, ''); }).join(' | '), r.math]; }) });
     try {
       var bytes = AXX.xlsx(sheets), blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       var a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = 'القوايم-المالية-' + RG.from + '-' + RG.to + '.xlsx';
@@ -623,6 +630,7 @@
       return { sheets: sheets.length };
     } catch (e) { console.error('[finance xlsx]', e); T('التصدير ما نفعش', 'error'); return null; }
   }
+  function advice() { if (ADV) return ADV; try { return window.AXFinAdvisor && X ? (ADV = AXFinAdvisor.analyze(D(), X, X.now)) : null; } catch (e) { return null; } }
   /* ── PDF: the three statements + the indicators on A4 (the browser's «Save as PDF») ── */
   function pdf() {
     if (!X) return;
@@ -640,6 +648,7 @@
       '<div class="hd"><div><h1>' + esc(s.companyName || 'Ozarex') + '</h1><span>القوايم المالية' + (typeof branchPrintLine === 'function' && branchPrintLine() ? ' · ' + esc(branchPrintLine()) : '') + '</span></div><span>اتطبع ' + dmy(today()) + '</span></div>' +
       parts.map(function (p, i) { return (i ? '<div class="pb"></div>' : '') + '<h2>' + esc(titles[p.t]) + '</h2>' + p.h; }).join('') +
       '<h2>المؤشرات المالية</h2><table><tr><th>المؤشر</th><th>القيمة</th><th>المعنى</th></tr>' + kr + '</table>' +
+      (function () { var a = advice(); if (!a) return ''; return '<div class="pb"></div><h2>التشخيص والمقترحات' + (a.overall != null ? ' — صحة الشركة ' + a.overall + ' من 100' : '') + '</h2>' + a.recs.slice(0, 12).map(function (r) { return '<div style="margin:0 0 10px;padding:8px 10px;border:1px solid #e3e9f2;border-right:4px solid ' + (r.sev === 'high' ? '#d5221a' : r.sev === 'mid' ? '#c27400' : '#4C79D4') + ';border-radius:6px"><b>' + esc(r.title) + '</b>' + (r.impact && r.impact.v > 0.5 ? ' <span style="color:#47536b">(' + num(Math.round(r.impact.v)) + ' ' + cur() + ' ' + esc(r.impact.per) + ')</span>' : '') + '<div style="color:#47536b;font-size:11px;margin:3px 0">' + esc(r.why) + '</div><ol style="margin:2px 18px 0;padding:0;font-size:11px">' + r.steps.map(function (x) { return '<li>' + x.replace(/<(?!\/?b>)/g, '&lt;') + '</li>'; }).join('') + '</ol><div style="color:#737e95;font-size:10px">الحساب: ' + esc(r.math) + '</div></div>'; }).join(''); })() +
       '<p class="ft">تقرير آلي من «التحليل المالي» — محسوب من البيانات المسجلة في البرنامج</p><script>window.onload=function(){setTimeout(function(){window.print()},400)}</' + 'script></body></html>';
     var w = window.open('', '_blank');
     if (!w) { T('المتصفح منع فتح نافذة الطباعة — اسمح بالنوافذ المنبثقة', 'error'); return; }
@@ -648,11 +657,12 @@
 
   /* ── one listener for the whole page ── */
   function onClick(e) {
-    var t = e.target.closest && e.target.closest('[data-tab],[data-p],[data-go],[data-a],[data-sc],[data-sp]'); if (!t || !t.closest('#fin-root')) return;
+    var t = e.target.closest && e.target.closest('[data-tab],[data-p],[data-go],[data-a],[data-sc],[data-sp],[data-fa]'); if (!t || !t.closest('#fin-root')) return;
     if (t.hasAttribute('data-tab')) { ui.tab = t.getAttribute('data-tab'); render(); return; }
     if (t.hasAttribute('data-p')) { ui.p = t.getAttribute('data-p'); render(); return; }
     if (t.hasAttribute('data-sc')) { ui.sortC = t.getAttribute('data-sc'); render(); return; }
     if (t.hasAttribute('data-sp')) { ui.sortP = t.getAttribute('data-sp'); render(); return; }
+    if (t.hasAttribute('data-fa')) { if (window.AXFinAdvisor) AXFinAdvisor.filter(t.getAttribute('data-fa')); render(); return; }
     if (t.hasAttribute('data-go')) { drill(t.getAttribute('data-go')); return; }
     var a = t.getAttribute('data-a'), id = t.getAttribute('data-id');
     if (a === 'xlsx') return xlsx();
@@ -681,6 +691,6 @@
   window.AXFin = {
     render: window.renderFinance, compute: compute, depIn: depIn, bookAt: bookAt, range: range,
     tab: function (t) { ui.tab = t; render(); }, period: function (p, f, t) { ui.p = p; if (f) ui.from = f; if (t) ui.to = t; render(); },
-    state: function () { return X; }, xlsx: xlsx, drill: drill
+    state: function () { return X; }, advice: function () { return advice(); }, xlsx: xlsx, drill: drill
   };
 })();

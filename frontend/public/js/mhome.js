@@ -84,7 +84,7 @@
   var TILES = [
     ['issuances', 'صرف الورق'], ['invoices', 'المبيعات'], ['purchases', 'المشتريات'], ['payments', 'التحصيل'],
     ['customers', 'العملاء'], ['forecast', 'مواعيد السحب'], ['inventory', 'المخازن'], ['stock', 'مخزوني وجرد'],
-    ['suppliers', 'الموردين'], ['expenses', 'المصروفات'], ['reports', 'التقارير'], ['profit', 'أرباحي'],
+    ['suppliers', 'الموردين'], ['expenses', 'المصروفات'], ['reports', 'التقارير'], ['profit', 'أرباحي'], ['finance', 'التحليل المالي'],
     ['cheques', 'الشيكات'], ['monthly', 'تقرير الشهر'], ['aging', 'أعمار الديون'], ['requests', 'الطلبات'], ['aiassistant', 'المساعد الذكي']
   ];
   function tileSub(k, m) {
@@ -103,6 +103,7 @@
         case 'expenses': return money(A('expenses').filter(function (e) { return e.kind !== 'purchase' && (e.date || '') >= m0; }).reduce(function (s, e) { return s + N(e.amount); }, 0)) + ' الشهر';
         case 'reports': return 'تقارير وتحليلات';
         case 'profit': return 'هامش وأرباح';
+        case 'finance': return 'القوايم المالية والمؤشرات';
         case 'monthly': return 'تقفيل وطباعة PDF';
         case 'cheques': var c = window.AXCheq && AXCheq.dueSoon ? AXCheq.dueSoon().length : 0; return c ? c + ' ميعادهم قرّب' : 'وارد وصادر';
         case 'aging': return 'مين متأخر وبقاله قد إيه';
@@ -199,7 +200,7 @@
   }
   function buildNav() {
     var bn = document.getElementById('bottom-nav'), u = me(); if (!bn || !u) return;
-    var sig = [u.id, canGo('invoices'), canGo('profit'), canGo('customers'), canGo('issuances'), canGo('inventory'), canGo('stock'), 'v4'].join('|');
+    var sig = [u.id, canGo('invoices'), canGo('profit'), canGo('customers'), canGo('issuances'), canGo('inventory'), canGo('stock'), canGo('finance'), 'v5'].join('|');
     if (bn.getAttribute('data-mh') === sig && !bn.querySelector('.bn-create')) return;
     var item = function (page, label, icon, click, extra) {
       return '<button type="button" class="bn-item' + (extra || '') + '"' + (page ? ' data-page="' + page + '"' : '') + ' onclick="' + click + '" aria-label="' + label + '">' + icon + '<span>' + label + '</span></button>';
