@@ -137,6 +137,8 @@ const view = page => page.evaluate(() => { const s = AXHangar.state(); return s 
 const detail = (page, id) => page.evaluate(i => { const s = AXHangar.state(); return s && s.bays[i] ? s.bays[i].detail : null; }, id);
 
 test('a zone chip flies to the zone and shows the real items at the real count; a bay comes up close with its card', async ({ app: page, server }) => {
+  test.setTimeout(150000);                                                              // many steps; a software-rendered desktop under a full run is slow
+  await page.evaluate(() => { localStorage.setItem('ax_due_on', '0'); localStorage.setItem('ax_stk_on', '0'); });   // the collection / stock reminders pop up after a while and would cover the canvas
   await seed(server);
   await page.reload();
   await page.waitForFunction(() => typeof DB !== 'undefined' && DB.data.products.some(p => p.id === 'hz_cyan'), null, { timeout: 20000 });
@@ -188,7 +190,7 @@ test('a change made on another device while looking at a zone changes the real i
   await expect.poll(() => view(page)).toBe('zone:ink:');
   const d = await data(server.base, admin);
   const q = d.products.find(p => p.id === 'hz_cyan').quantity;
-  expect(await detail(page, 'hz_cyan')).toBe(q);
+  await expect.poll(() => detail(page, 'hz_cyan'), { timeout: 15000 }).toBe(q);
   const r = await send(server.base, admin, ops({ cols: { products: col({ modified: [{ id: 'hz_cyan', before: { quantity: q }, after: { quantity: q - 4 } }] }) } }));
   expect(r.status).toBe(200);
   await expect.poll(() => detail(page, 'hz_cyan'), { timeout: 20000 }).toBe(q - 4);
@@ -199,6 +201,8 @@ test('a change made on another device while looking at a zone changes the real i
 });
 
 test('a big zone on two lines: a tapped bay on the back line is faced straight on, the lines in front step aside', async ({ app: page, server }) => {
+  test.setTimeout(150000);                                                              // many steps; a software-rendered desktop under a full run is slow
+  await page.evaluate(() => { localStorage.setItem('ax_due_on', '0'); localStorage.setItem('ax_stk_on', '0'); });   // the collection / stock reminders pop up after a while and would cover the canvas
   const admin = await seed(server);
   const inks = ['Black', 'Yellow', 'Light Cyan', 'Light Magenta', 'Vivid Magenta', 'Grey', 'Light Grey', 'Matte Black'];
   const r = await send(server.base, admin, ops({ cols: { products: col({ added: inks.map((n, i) => P('hz_ink' + i, 'MG Ink ' + n, 'حبر', 'خرطوشة', 4 + i, 1)) }) } }));
@@ -241,6 +245,8 @@ test('a big zone on two lines: a tapped bay on the back line is faced straight o
 });
 
 test('real paper and parts: kinds, the opened ream, bins, location tags, one item tapped, one-by-one, find', async ({ app: page, server }) => {
+  test.setTimeout(150000);                                                              // many steps; a software-rendered desktop under a full run is slow
+  await page.evaluate(() => { localStorage.setItem('ax_due_on', '0'); localStorage.setItem('ax_stk_on', '0'); });   // the collection / stock reminders pop up after a while and would cover the canvas
   const admin = await seed(server);
   const r = await send(server.base, admin, ops({ cols: { products: col({ added: [P('hz_laser', 'A4 Laser 80g', 'ورق', 'ورقة', 3250, 500), P('hz_sens', 'حساس ورق', 'قطع غيار', 'قطعة', 30, 5)] }) } }));
   expect(r.status).toBe(200);

@@ -1260,7 +1260,7 @@
       if (!job && queue.length) { var nx = queue.shift(); job = nx.ghost ? startGhost(nx) : startJob(nx); }
       if (job) stepJob(dt); else if (view.mode !== 'all') park(dt); else if (!reduce) patrol(dt);   // up close it waits by the door, out of the way
       wk.visible = view.mode === 'all';
-      stepAppear(dt);
+      var nowA = performance.now(); stepAppear(Math.min(0.25, Math.max(dt, (nowA - (tick.lastA || nowA)) / 1000))); tick.lastA = nowA;   /* by the clock too: a busy device does not stretch the items' rise / lift */
       fk.g.rotation.y = fk.heading;
       lift += (liftWant - lift) * Math.min(1, dt * 5); fk.carriage.position.y = lift * 1.9;
       doorOpen += (doorWant - doorOpen) * Math.min(1, dt * 3); if (door) door.scale.y = 1 - doorOpen * 0.85;
