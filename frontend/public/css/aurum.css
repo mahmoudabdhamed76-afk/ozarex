@@ -7508,3 +7508,24 @@ tr.cust-row:hover td { background: var(--ax-hover, rgba(0,0,0,.025)); }
   .fad-facts { grid-template-columns: 1fr; }
   .fad-rec header { flex-wrap: wrap; } .fad-im { order: 3; width: 100%; grid-auto-flow: column; justify-content: start; gap: 6px; align-items: baseline; }
 }
+/* 5.14 · «الحركة اللي حصلت» — the card a notification opens */
+.aca { display: grid; gap: 12px; font-family: var(--ax-font); }
+.aca-h { display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 16px; background: var(--ax-surface-2); }
+.aca-ic { font-size: 30px; line-height: 1; }
+.aca-h b { display: block; font: 900 22px var(--ax-font); font-variant-numeric: tabular-nums; }
+.aca-h small { display: block; font-size: 12.5px; color: var(--ax-muted); margin-top: 2px; }
+.aca-h em, .aca-by em { font-style: normal; font-weight: 800; color: var(--ax-text); }
+.aca-b { display: grid; border: 1px solid var(--ax-line); border-radius: 14px; overflow: hidden; }
+.aca-r { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--ax-line); font-size: 13.5px; }
+.aca-r:first-child { border-top: 0; }
+.aca-r span { color: var(--ax-muted); white-space: nowrap; }
+.aca-r b { text-align: left; overflow-wrap: anywhere; }
+.aca-r a { color: var(--ax-blue); text-decoration: none; font-weight: 800; }
+.aca-due { color: var(--ax-bad); } .aca-ok { color: var(--ax-ok); }
+.aca-img { width: 100%; max-height: 340px; object-fit: contain; border-radius: 12px; border: 1px solid var(--ax-line); background: var(--ax-surface-2); }
+.aca-att { margin: 0; font-size: 13px; color: var(--ax-muted); }
+.aca-by { margin: 0; font-size: 13px; color: var(--ax-muted); }
+.aca-list { display: grid; gap: 6px; }
+.aca-li { all: unset; cursor: pointer; display: grid; gap: 2px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--ax-line); background: var(--ax-surface); }
+.aca-li:hover, .aca-li:focus-visible { border-color: var(--ax-line-2); background: var(--ax-hover); }
+.aca-li b { font-size: 13.5px; } .aca-li small { font-size: 11.5px; color: var(--ax-faint); }

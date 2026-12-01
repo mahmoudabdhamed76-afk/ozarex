@@ -29,6 +29,15 @@ const qty = v => { const n = N(v); return Number.isInteger(n) ? String(n) : Stri
 const clip = (s, n) => { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const DAY = 24 * 3600e3;
 const fresh = r => !r || !r.createdAt || (Date.now() - N(r.createdAt)) < DAY;
+/* 5.14 · the link opens the action itself: which record(s), in which branch, who did it */
+function link(go, recs, branch, who) {
+  const ids = recs.map(r => r && r.id).filter(id => id != null).map(String).slice(0, 20);
+  const q = new URLSearchParams({ go });
+  if (ids.length === 1) q.set('id', ids[0]); else if (ids.length) q.set('ids', ids.join(','));
+  if (branch && branch.id) q.set('br', String(branch.id));
+  if (who) q.set('by', String(who).slice(0, 40));
+  return './?' + q.toString();
+}
 
 /* the records this change ADDED (by id), read back from the data after the server accepted it */
 function added(ops, name, data) {
@@ -58,10 +67,10 @@ function messages(ops, data, user, branch, cfg) {
         const items = lines.map(l => clip(l.productName, 24) + ' × ' + qty(l.quantity)).slice(0, 3).join('، ') + (lines.length > 3 ? ' +' + (lines.length - 3) : '');
         const total = lines.reduce((a, l) => a + N(l.total), 0);
         out.push({ kind: 'issue', title: '📦 توريد جديد' + (f.number ? ' #' + f.number : '') + ' — ' + clip(f.customerName || 'مركز', 30),
-          body: items + ' · ' + money(total) + (paidNow > 0 ? ' · اتحصّل ' + money(paidNow) : '') + (who ? ' · ' + who : '') + where, url: './?go=issuances' });
+          body: items + ' · ' + money(total) + (paidNow > 0 ? ' · اتحصّل ' + money(paidNow) : '') + (who ? ' · ' + who : '') + where, url: link('issuances', [f], branch, who) });
       } else {
         const total = list.reduce((a, s) => a + s.reduce((b, l) => b + N(l.total), 0), 0);
-        out.push({ kind: 'issue', title: '📦 ' + list.length + ' توريدات جديدة', body: money(total) + (who ? ' · ' + who : '') + where, url: './?go=issuances' });
+        out.push({ kind: 'issue', title: '📦 ' + list.length + ' توريدات جديدة', body: money(total) + (who ? ' · ' + who : '') + where, url: link('issuances', list.map(x => x[0]), branch, who) });
       }
     }
   }
@@ -74,9 +83,9 @@ function messages(ops, data, user, branch, cfg) {
       const p = pays[0];
       const cname = p.customerName || (((data && data.customers) || []).find(c => c && c.id === p.customerId) || {}).name || '';
       out.push({ kind: 'pay', title: '💰 تحصيل ' + money(p.amount) + (cname ? ' — ' + clip(cname, 30) : ''),
-        body: [p.method ? clip(p.method, 20) : '', p.note ? clip(p.note, 60) : '', who].filter(Boolean).join(' · ') + where, url: './?go=payments' });
+        body: [p.method ? clip(p.method, 20) : '', p.note ? clip(p.note, 60) : '', who].filter(Boolean).join(' · ') + where, url: link('payments', [p], branch, who) });
     } else if (pays.length > 1) {
-      out.push({ kind: 'pay', title: '💰 ' + pays.length + ' تحصيلات — ' + money(pays.reduce((a, p) => a + N(p.amount), 0)), body: (who || '') + where, url: './?go=payments' });
+      out.push({ kind: 'pay', title: '💰 ' + pays.length + ' تحصيلات — ' + money(pays.reduce((a, p) => a + N(p.amount), 0)), body: (who || '') + where, url: link('payments', pays, branch, who) });
     }
   }
 
@@ -85,9 +94,9 @@ function messages(ops, data, user, branch, cfg) {
     if (exps.length === 1) {
       const e = exps[0];
       out.push({ kind: 'expense', title: '💸 مصروف ' + money(e.amount) + (e.category ? ' — ' + clip(e.category, 30) : ''),
-        body: [e.description ? clip(e.description, 80) : '', who].filter(Boolean).join(' · ') + where, url: './?go=expenses' });
+        body: [e.description ? clip(e.description, 80) : '', who].filter(Boolean).join(' · ') + where, url: link('expenses', [e], branch, who) });
     } else if (exps.length > 1) {
-      out.push({ kind: 'expense', title: '💸 ' + exps.length + ' مصروفات — ' + money(exps.reduce((a, e) => a + N(e.amount), 0)), body: (who || '') + where, url: './?go=expenses' });
+      out.push({ kind: 'expense', title: '💸 ' + exps.length + ' مصروفات — ' + money(exps.reduce((a, e) => a + N(e.amount), 0)), body: (who || '') + where, url: link('expenses', exps, branch, who) });
     }
   }
   return out;
@@ -123,4 +132,4 @@ function onOps(ctx, branch, ops, user) {
   } catch (e) { console.error('[activity] onOps', e.message); return []; }
 }
 
-module.exports = { config, setConfig, onOps, messages, recipients };
+module.exports = { config, setConfig, onOps, messages, recipients, link };

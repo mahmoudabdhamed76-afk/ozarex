@@ -63,7 +63,8 @@ test('a new expense → a push to every other user who may see expenses (not the
     assert.match(msg.title, /مصروف 350 ج — بنزين/);
     assert.match(msg.body, /مشوار مركز النور/);
     assert.match(msg.body, /المدير|admin|مدير/);
-    assert.equal(msg.url, './?go=expenses');
+    const u = new URL(msg.url, 'https://x/');                                     // 5.14 · the link opens that expense, in that branch
+    assert.equal(u.searchParams.get('go'), 'expenses'); assert.equal(u.searchParams.get('id'), 'e1'); assert.equal(u.searchParams.get('br'), 'main'); assert.ok(u.searchParams.get('by'));
     assert.equal(msg.badge, 1);
   }
 });
@@ -82,7 +83,7 @@ test('a supply with two paper types + its collection = ONE push; the icon number
   const m = g.find(x => x.who === 'sales').msg;
   assert.match(m.title, /توريد جديد #501 — مركز النور/);
   assert.match(m.body, /ورق 8×10 × 5، فيلم 14×17 × 2 · 800 ج · اتحصّل 400 ج · محاسبة/);
-  assert.equal(m.url, './?go=issuances');
+  { const u = new URL(m.url, 'https://x/'); assert.equal(u.searchParams.get('go'), 'issuances'); assert.equal(u.searchParams.get('id'), 'i1'); assert.equal(u.searchParams.get('by'), 'محاسبة'); }
   assert.equal(m.badge, 1, 'his first (the expense never reached him)');
   assert.equal(g.find(x => x.who === 'admin').msg.badge, 1);
 });
@@ -95,6 +96,7 @@ test('a collection on its own → «💰 تحصيل»; opening the app sets the 
   const m = g.find(x => x.who === 'sales').msg;
   assert.match(m.title, /تحصيل 1,200 ج — مركز النور/);
   assert.match(m.body, /تحويل · باقي فاتورة 501/);
+  { const u = new URL(m.url, 'https://x/'); assert.equal(u.searchParams.get('go'), 'payments'); assert.equal(u.searchParams.get('id'), 'pay2'); assert.equal(u.searchParams.get('br'), 'main'); }
   assert.equal(m.badge, 1, 'back to 1 after «seen»');
   assert.equal(g.find(x => x.who === 'acct').msg.badge, 2, 'the expense + this one (the supply was hers)');
 });

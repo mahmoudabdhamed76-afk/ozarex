@@ -68,12 +68,20 @@
   function paint() { document.querySelectorAll('[data-axp]').forEach(function (el) { var t = document.createElement('div'); t.innerHTML = strip(); if (t.firstChild) el.replaceWith(t.firstChild); }); }
 
   /* a notification was tapped → open its place */
+  /* 5.14 · the link says which record (id / ids), in which branch (br) and who did it (by) → the action itself */
+  var PEND = 'ax_go_pending';
   function go(u) {
-    var p = ''; try { p = new URL(u, location.href).searchParams.get('go') || ''; } catch (e) {}
+    var q = null, p = ''; try { q = new URL(u, location.href).searchParams; p = q.get('go') || ''; } catch (e) {}
     if (!p) return;
+    var ids = (q.get('ids') || q.get('id') || '').split(',').filter(Boolean), br = q.get('br') || '', by = q.get('by') || '';
     var tries = 0;
     (function wait() {
       if (typeof currentUser === 'undefined' || !currentUser || typeof navigate !== 'function' || !document.getElementById('page-content') || !document.getElementById('page-content').children.length) { if (++tries < 60) setTimeout(wait, 250); return; }
+      /* it happened in another branch: open that branch first (a reload), then come back to this link */
+      if (br && window.Branch && Branch.get && Branch.get() !== br) {
+        if (Branch.allowed && Branch.allowed().indexOf(br) >= 0 && window.AXBranch && AXBranch.go) { try { sessionStorage.setItem(PEND, u); } catch (e) { /* opens the page only */ } AXBranch.go(br); return; }
+      }
+      if ((p === 'expenses' || p === 'issuances' || p === 'payments') && window.AXAct && AXAct.open(p, ids, { by: by })) return;
       if (p === 'staff') navigate('staff');
       else if (p === 'clients') navigate('clients');
       else if (p === 'approvals') navigate('approvals');
@@ -99,7 +107,8 @@
   });
   (function waitUser(n) { if (typeof currentUser !== 'undefined' && currentUser) return seen(true); if (n < 120) setTimeout(function () { waitUser(n + 1); }, 500); })(0);
   try {
-    if (/[?&]go=/.test(location.search)) { var u0 = location.href; history.replaceState(null, '', location.pathname + location.search.replace(/[?&]go=[^&]*/, '').replace(/^&/, '?') + location.hash); go(u0); }
+    if (/[?&]go=/.test(location.search)) { var u0 = location.href; history.replaceState(null, '', location.pathname + location.hash); go(u0); }
+    else { var pend = sessionStorage.getItem(PEND); if (pend) { sessionStorage.removeItem(PEND); go(pend); } }   // back after the branch switch
   } catch (e) {}
   setTimeout(check, 1500);
 
